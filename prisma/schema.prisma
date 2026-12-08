@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,4 +5,99 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+
+  // 1. One-to-One: User <-> Profile (Profile holds the foreign key with @unique)
+  profile Profile?
+
+  // 2. One-to-Many: User -> Post (one user can author many posts)
+  posts Post[]
+
+  // 4. Many-to-Many (Explicit): User <-> Course through Enrollment join model
+  enrollments Enrollment[]
+
+  // 5a. Self-Relation (One-to-Many hierarchy): Manager -> Subordinates
+  managerId    String?
+  manager      User?   @relation("UserHierarchy", fields: [managerId], references: [id])
+  subordinates User[]  @relation("UserHierarchy")
+
+  // 5b. Self-Relation (Many-to-Many): Followers <-> Following
+  followers User[] @relation("UserFollows")
+  following User[] @relation("UserFollows")
+
+  // 6. Named Relations: Two distinct relations between User and Message
+  sentMessages     Message[] @relation("SentMessages")
+  receivedMessages Message[] @relation("ReceivedMessages")
+}
+
+model Profile {
+  id     String  @id @default(cuid())
+  bio    String?
+  avatar String?
+
+  // Foreign key side of One-to-One must be @unique
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  title     String
+  content   String?
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  // Foreign key side of One-to-Many
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  // 3. Many-to-Many (Implicit): Prisma manages the join table automatically
+  tags Tag[]
+}
+
+model Tag {
+  id   String @id @default(cuid())
+  name String @unique
+
+  // Implicit Many-to-Many counterpart
+  posts Post[]
+}
+
+model Course {
+  id    String @id @default(cuid())
+  title String @unique
+
+  // 4. Many-to-Many (Explicit) counterpart
+  enrollments Enrollment[]
+}
+
+// Join model for Explicit Many-to-Many (lets you store metadata like enrolledAt or grade)
+model Enrollment {
+  userId     String
+  courseId   String
+  enrolledAt DateTime @default(now())
+  role       String   @default("student")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([userId, courseId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  body      String
+  createdAt DateTime @default(now())
+
+  senderId String
+  sender   User   @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+
+  receiverId String
+  receiver   User   @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
 }
