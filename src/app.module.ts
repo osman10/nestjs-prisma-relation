@@ -5,9 +5,11 @@ import { UsersModule } from './users/users.module.js';
 import { ProfilesModule } from './profiles/profiles.module.js';
 import { PostsModule } from './posts/posts.module.js';
 import { TagsModule } from './tags/tags.module.js';
+import { CoursesModule } from './courses/courses.module.js';
+import { EnrollmentsModule } from './enrollments/enrollments.module.js';
 
 @Module({
-  imports: [UsersModule, ProfilesModule, PostsModule, TagsModule],
+  imports: [UsersModule, ProfilesModule, PostsModule, TagsModule, CoursesModule, EnrollmentsModule],
   controllers: [AppController],
   providers: [AppService],
 })
