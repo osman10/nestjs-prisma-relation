@@ -7,9 +7,10 @@ import { PostsModule } from './posts/posts.module.js';
 import { TagsModule } from './tags/tags.module.js';
 import { CoursesModule } from './courses/courses.module.js';
 import { EnrollmentsModule } from './enrollments/enrollments.module.js';
+import { MessagesModule } from './messages/messages.module.js';
 
 @Module({
-  imports: [UsersModule, ProfilesModule, PostsModule, TagsModule, CoursesModule, EnrollmentsModule],
+  imports: [UsersModule, ProfilesModule, PostsModule, TagsModule, CoursesModule, EnrollmentsModule, MessagesModule],
   controllers: [AppController],
   providers: [AppService],
 })
