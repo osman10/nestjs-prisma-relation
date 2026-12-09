@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { EnrollmentsService } from './enrollments.service.js';
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto.js';
 import { UpdateEnrollmentDto } from './dto/update-enrollment.dto.js';
@@ -13,22 +22,35 @@ export class EnrollmentsController {
   }
 
   @Get()
-  findAll() {
-    return this.enrollmentsService.findAll();
+  findAll(
+    @Query('userId') userId?: string,
+    @Query('courseId') courseId?: string,
+  ) {
+    return this.enrollmentsService.findAll({ userId, courseId });
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.enrollmentsService.findOne(+id);
+  @Get(':userId/:courseId')
+  findOne(
+    @Param('userId') userId: string,
+    @Param('courseId') courseId: string,
+  ) {
+    return this.enrollmentsService.findOne(userId, courseId);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateEnrollmentDto: UpdateEnrollmentDto) {
-    return this.enrollmentsService.update(+id, updateEnrollmentDto);
+  @Patch(':userId/:courseId')
+  update(
+    @Param('userId') userId: string,
+    @Param('courseId') courseId: string,
+    @Body() updateEnrollmentDto: UpdateEnrollmentDto,
+  ) {
+    return this.enrollmentsService.update(userId, courseId, updateEnrollmentDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.enrollmentsService.remove(+id);
+  @Delete(':userId/:courseId')
+  remove(
+    @Param('userId') userId: string,
+    @Param('courseId') courseId: string,
+  ) {
+    return this.enrollmentsService.remove(userId, courseId);
   }
 }
